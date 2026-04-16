@@ -19,6 +19,10 @@
     .neon-button { transition: all 0.3s; }
     .neon-button:hover { box-shadow: 0 0 40px #ff00ff, 0 0 60px #00ffff; transform: scale(1.08); }
 
+    .rarity-legendary { background-color: #ff00ff; color: #000; font-weight: bold; }
+    .rarity-epic { background-color: #aa00ff; color: #fff; font-weight: bold; }
+    .rarity-rare { background-color: #00ffff; color: #000; font-weight: bold; }
+
     #lightbox, #metadata-modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.95); z-index: 1000;
@@ -33,7 +37,6 @@
     .mint-loading { display: none; flex-direction: column; align-items: center; gap: 16px; color: #00ffff; }
     .spinner { width: 60px; height: 60px; border: 6px solid #ff00ff; border-top-color: #00ffff; border-radius: 50%; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-text { font-size: 1.4rem; animation: glitch 0.8s infinite; }
   </style>
 </head>
 <body class="bg-black text-[#00ffcc] overflow-x-hidden">
@@ -51,7 +54,7 @@
           <i class="fab fa-metamask text-2xl"></i> CONNECT METAMASK
         </button>
         <div id="walletInfo" class="hidden flex items-center gap-4">
-          <div id="balanceDisplay" class="text-[#00ffff] font-bold text-lg px-5 py-2 bg-black/70 border border-[#00ffff]/50 rounded-2xl flex items-center gap-2">
+          <div class="text-[#00ffff] font-bold text-lg px-5 py-2 bg-black/70 border border-[#00ffff]/50 rounded-2xl flex items-center gap-2">
             <span id="balanceAmount">0.0000</span> <span class="text-xs opacity-70">PATHUSD</span>
           </div>
           <button onclick="disconnectWallet()" class="px-6 py-3 border-2 border-red-500 text-red-400 hover:bg-red-500/10 font-bold rounded-xl">DISCONNECT</button>
@@ -73,14 +76,14 @@
   <!-- Gallery -->
   <section class="py-20 bg-[#0a001f]">
     <div class="max-w-7xl mx-auto px-6">
-      <h2 class="text-6xl glitch text-center mb-16">THE COLLECTION — <span class="text-white">0/77</span> REVEALED</h2>
+      <h2 class="text-6xl glitch text-center mb-16">THE COLLECTION — <span id="gallery-count" class="text-white">0/77</span> REVEALED</h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8" id="nft-grid"></div>
     </div>
   </section>
 
   <!-- Lightbox -->
   <div id="lightbox" onclick="if(event.target === this) closeLightbox()">
-    <span class="lightbox-close absolute top-8 right-8 text-5xl cursor-pointer text-[#ff00ff]" onclick="closeLightbox()">×</span>
+    <span class="absolute top-8 right-8 text-5xl cursor-pointer text-[#ff00ff]" onclick="closeLightbox()">×</span>
     <img id="lightbox-image" src="" alt="Cyber Bull NFT">
   </div>
 
@@ -101,8 +104,10 @@
     <div class="max-w-4xl mx-auto px-6 text-center">
       <h2 class="text-6xl glitch mb-10">MINT YOUR CYBERBULL</h2>
       <div class="bg-[#0f0022] border-4 border-[#ff00ff] p-12 rounded-3xl">
-        <p class="text-4xl mb-4">Mint Price: <span class="text-white font-bold">1.5 PATHUSD</span></p>
-        <p class="text-2xl mb-10">Total Supply: <span class="text-white font-bold">77</span> • Minted: <span class="text-white font-bold">0</span></p>
+        <p class="text-4xl mb-4">Single Mint: <span class="text-white font-bold">2 PATHUSD</span></p>
+        <p class="text-4xl mb-8">Batch Mint (2): <span class="text-white font-bold">4 PATHUSD</span></p>
+        <p class="text-2xl mb-6">Total Supply: <span class="text-white font-bold">77</span></p>
+        <p id="minted-count" class="text-2xl mb-10">Minted: <span class="text-white font-bold">0</span> / 77</p>
         
         <div id="mint-loading" class="mint-loading">
           <div class="spinner"></div>
@@ -111,17 +116,24 @@
 
         <div id="status" class="min-h-[50px] text-lg mb-8"></div>
         
-        <button id="mintButton" onclick="mintNFT()" disabled 
-                class="neon-button w-full max-w-md mx-auto block py-7 text-3xl font-bold bg-[#ff00ff] text-black">
-          MINT NOW (1.5 PATHUSD)
-        </button>
-        <p class="mt-8 text-sm opacity-70">Max 2 per wallet • PATHUSD Token Required</p>
+        <div class="flex flex-col md:flex-row gap-4 justify-center max-w-md mx-auto">
+          <button onclick="mintNFT(1)" id="mintSingleBtn" disabled
+                  class="neon-button flex-1 py-6 text-2xl font-bold bg-[#ff00ff] text-black rounded-2xl">
+            MINT 1 (2 PATHUSD)
+          </button>
+          <button onclick="mintNFT(2)" id="mintBatchBtn" disabled
+                  class="neon-button flex-1 py-6 text-2xl font-bold bg-[#00ffff] text-black rounded-2xl">
+            BATCH MINT 2 (4 PATHUSD)
+          </button>
+        </div>
+
+        <p class="mt-8 text-sm opacity-70">Max 2 per transaction • PATHUSD Token Required</p>
       </div>
     </div>
   </section>
 
   <!-- X Link -->
-  <a href="https://x.com/tempothebull" target="_blank" class="x-link">
+  <a href="https://x.com/tempothebull" target="_blank" class="fixed bottom-6 right-6 bg-black/80 hover:bg-black px-5 py-3 rounded-2xl border border-[#00ffff] flex items-center gap-2 text-[#00ffff]">
     <i class="fab fa-x-twitter text-xl"></i> <span>@tempothebull</span>
   </a>
 
@@ -131,379 +143,11 @@
   </footer>
 
   <script>
-    // ==================== 77 NFT METADATA ====================
-    const nfts = [
-      {id: 1, file: "bull 1.jpg", name: "Samurai Bull", rarity: "legendary", description: "A legendary cyber-samurai bull forged in the neon underbelly of Neo-Tokyo.", attributes: [{trait_type:"Background", value:"Neon Rain"}, {trait_type:"Horns", value:"Katana Blades"}, {trait_type:"Eyes", value:"Glowing Red"}, {trait_type:"Headgear", value:"Cyber Kabuto"}, {trait_type:"Accessories", value:"Tanto Blade"}, {trait_type:"Special Trait", value:"Blade Runner"}]},
-      {id: 2, file: "bull 2.jpg", name: "Glitch Bull", rarity: "epic", description: "Corrupted data manifested as a bull.", attributes: [{trait_type:"Background", value:"Glitch Matrix"}, {trait_type:"Horns", value:"Fractured Code"}, {trait_type:"Eyes", value:"Binary Glitch"}, {trait_type:"Special Trait", value:"Phase Shift"}]},
-      {id: 3, file: "bull 3.jpg", name: "Neon Rain Bull", rarity: "rare", description: "Born under eternal acid rain.", attributes: [{trait_type:"Background", value:"Acid Rain"}, {trait_type:"Horns", value:"Neon Tubes"}, {trait_type:"Eyes", value:"Cyan Glow"}]},
-      {id: 4, file: "bull 4.jpg", name: "Street Ronin Bull", rarity: "epic", description: "A lone ronin wandering the dangerous streets.", attributes: [{trait_type:"Background", value:"Street Alley"}, {trait_type:"Horns", value:"Rusted Steel"}]},
-      {id: 5, file: "bull 5.jpg", name: "Punk Rocker Bull", rarity: "rare", description: "Leader of the underground resistance.", attributes: [{trait_type:"Background", value:"Underground Club"}, {trait_type:"Horns", value:"Spiked"}]},
-      {id: 6, file: "bull 6.jpg", name: "Wall Street Bull", rarity: "legendary", description: "The bull that crashed the market.", attributes: [{trait_type:"Background", value:"Trading Floor"}, {trait_type:"Horns", value:"Gold Plated"}]},
-      {id: 7, file: "bull 7.jpg", name: "Neon Shades Bull", rarity: "epic", description: "Too bright for the streets.", attributes: [{trait_type:"Background", value:"Neon District"}, {trait_type:"Horns", value:"Chrome"}]},
-      {id: 8, file: "bull 8.jpg", name: "Ice King Bull", rarity: "legendary", description: "Ruler of the frozen upper spires.", attributes: [{trait_type:"Background", value:"Ice Spire"}, {trait_type:"Horns", value:"Frost Crystal"}]},
-      {id: 9, file: "bull 9.jpg", name: "Pixel Gold Bull", rarity: "rare", description: "From 8-bit origins to infinite wealth.", attributes: [{trait_type:"Background", value:"Pixel Grid"}]},
-      {id:10, file: "bull 10.jpg", name: "Diamond Horn Bull", rarity: "legendary", description: "The most expensive bull in the metaverse.", attributes: [{trait_type:"Background", value:"Luxury Penthouse"}, {trait_type:"Horns", value:"Diamond"}]},
-      {id:11, file: "bull 11.jpg", name: "Space Bull", rarity: "epic", description: "Pilot of the last interstellar cattle drive.", attributes: [{trait_type:"Background", value:"Deep Space"}, {trait_type:"Horns", value:"Antenna"}, {trait_type:"Eyes", value:"Starfield"}, {trait_type:"Headgear", value:"Astronaut Helmet"}, {trait_type:"Accessories", value:"Jetpack"}, {trait_type:"Special Trait", value:"Zero Gravity"}]},
-      {id:12, file: "bull 12.jpg", name: "Graffiti Bull", rarity: "rare", description: "King of the vertical streets.", attributes: [{trait_type:"Background", value:"Graffiti Wall"}, {trait_type:"Horns", value:"Spray Cans"}, {trait_type:"Eyes", value:"Wild"}, {trait_type:"Headgear", value:"Bandana"}, {trait_type:"Accessories", value:"Spray Cans"}, {trait_type:"Special Trait", value:"Street Legend"}]},
-      {id:13, file: "bull 14.jpg", name: "DJ Bull", rarity: "epic", description: "The bull that drops the hardest beats.", attributes: [{trait_type:"Background", value:"Neon Club"}, {trait_type:"Horns", value:"Headphones"}, {trait_type:"Eyes", value:"Party Glow"}, {trait_type:"Headgear", value:"DJ Cap"}, {trait_type:"Accessories", value:"Turntable"}, {trait_type:"Special Trait", value:"Bass Dropper"}]},
-      {id:14, file: "bull 15.jpg", name: "Vampire Bull", rarity: "rare", description: "Night walker of the eternal neon night.", attributes: [{trait_type:"Background", value:"Dark Alley"}, {trait_type:"Horns", value:"Blood Red"}, {trait_type:"Eyes", value:"Vampire"}, {trait_type:"Accessories", value:"Cape"}, {trait_type:"Special Trait", value:"Blood Protocol"}]},
-      {id:15, file: "bull 16.jpg", name: "Cherry Blossom Bull", rarity: "epic", description: "Beauty and danger in perfect cyberpunk harmony.", attributes: [{trait_type:"Background", value:"Cherry Blossom"}, {trait_type:"Horns", value:"Sakura"}, {trait_type:"Eyes", value:"Pink Glow"}, {trait_type:"Accessories", value:"Kimono"}, {trait_type:"Special Trait", value:"Transient Beauty"}]},
-      {id:16, file: "bull 17.jpg", name: "Crypto Trader Bull", rarity: "legendary", description: "The bull who turned 0.1 PATHUSD into millions.", attributes: [{trait_type:"Background", value:"Trading Terminal"}, {trait_type:"Horns", value:"Chart Lines"}, {trait_type:"Eyes", value:"Green Candles"}, {trait_type:"Special Trait", value:"Moon Caller"}]},
-      {id:17, file: "bull 18.jpg", name: "Galaxy Bull", rarity: "epic", description: "Traveler from the edge of the known universe.", attributes: [{trait_type:"Background", value:"Nebula"}, {trait_type:"Horns", value:"Stardust"}, {trait_type:"Eyes", value:"Cosmic"}, {trait_type:"Special Trait", value:"Starborn"}]},
-      {id:18, file: "bull 19.jpg", name: "Inferno Bull", rarity: "rare", description: "Born in the fires of the megacity meltdown.", attributes: [{trait_type:"Background", value:"Burning City"}, {trait_type:"Horns", value:"Flame"}, {trait_type:"Eyes", value:"Burning"}, {trait_type:"Special Trait", value:"Fireproof"}]},
-      {id:19, file: "bull 20.jpg", name: "Ice Queen Bull", rarity: "legendary", description: "The coldest and most beautiful bull in the sprawl.", attributes: [{trait_type:"Background", value:"Frozen Tower"}, {trait_type:"Horns", value:"Ice Crystal"}, {trait_type:"Eyes", value:"Frost"}, {trait_type:"Special Trait", value:"Frozen Heart"}]},
-      {id:20, file: "bull 21.jpg", name: "Street Art Bull", rarity: "epic", description: "Living graffiti that moves through the city.", attributes: [{trait_type:"Background", value:"Street Wall"}, {trait_type:"Horns", value:"Spray"}, {trait_type:"Eyes", value:"Wild Style"}, {trait_type:"Special Trait", value:"Living Art"}]},
-      {id:21, file: "bull 22.jpg", name: "Golden Bull", rarity: "legendary", description: "The golden standard of the cyber economy.", attributes: [{trait_type:"Background", value:"Golden Vault"}, {trait_type:"Horns", value:"Pure Gold"}, {trait_type:"Eyes", value:"Golden"}, {trait_type:"Special Trait", value:"Midas Touch"}]},
-      {id:22, file: "bull 23.jpg", name: "Samurai Bull V2", rarity: "epic", description: "Upgraded version. Faster, sharper, deadlier.", attributes: [{trait_type:"Background", value:"Neo-Tokyo Roof"}, {trait_type:"Horns", value:"Energy Blades"}, {trait_type:"Eyes", value:"Red Laser"}, {trait_type:"Special Trait", value:"Version 2.0"}]},
-      {id:23, file: "bull 24.jpg", name: "Pixel Bull", rarity: "rare", description: "Retro digital spirit trapped in modern hardware.", attributes: [{trait_type:"Background", value:"Pixel Grid"}]},
-      {id:24, file: "bull 25.jpg", name: "Zombie King Bull", rarity: "epic", description: "Ruler of the infected districts.", attributes: [{trait_type:"Background", value:"Ruined City"}, {trait_type:"Horns", value:"Decayed"}, {trait_type:"Eyes", value:"Undead"}, {trait_type:"Special Trait", value:"Undead King"}]},
-      {id:25, file: "bull 26.jpg", name: "Rainbow Bull", rarity: "rare", description: "Brings color to the grayscale cyberpunk world.", attributes: [{trait_type:"Background", value:"Neon Rainbow"}, {trait_type:"Horns", value:"Rainbow"}, {trait_type:"Eyes", value:"Rainbow"}, {trait_type:"Special Trait", value:"Hope"}]},
-      {id:26, file: "bull 27.jpg", name: "Crystal Queen Bull", rarity: "legendary", description: "Queen of the crystal spires.", attributes: [{trait_type:"Background", value:"Crystal Palace"}, {trait_type:"Horns", value:"Crystal"}, {trait_type:"Eyes", value:"Crystal"}, {trait_type:"Special Trait", value:"Royal"}]},
-      {id:27, file: "bull 28.jpg", name: "Lava Bull", rarity: "epic", description: "Born from the volcanic data centers.", attributes: [{trait_type:"Background", value:"Lava Flow"}, {trait_type:"Horns", value:"Magma"}, {trait_type:"Eyes", value:"Lava"}, {trait_type:"Special Trait", value:"Molten"}]},
-      {id:28, file: "bull 29.jpg", name: "Galaxy Astronaut Bull", rarity: "legendary", description: "The first bull to colonize another planet.", attributes: [{trait_type:"Background", value:"Deep Space"}, {trait_type:"Horns", value:"Antenna"}, {trait_type:"Eyes", value:"Galaxy"}, {trait_type:"Special Trait", value:"Pioneer"}]},
-      {id:29, file: "bull 30.jpg", name: "Cyber Trader Bull", rarity: "epic", description: "Never sleeps. Always trading.", attributes: [{trait_type:"Background", value:"Trading Floor"}, {trait_type:"Horns", value:"Chart"}, {trait_type:"Eyes", value:"Green"}, {trait_type:"Special Trait", value:"24/7"}]},
-      {id:30, file: "bull 31.jpg", name: "Ice Aurora Queen", rarity: "legendary", description: "Dances under the northern lights.", attributes: [{trait_type:"Background", value:"Aurora"}, {trait_type:"Horns", value:"Ice Aurora"}, {trait_type:"Eyes", value:"Aurora"}, {trait_type:"Special Trait", value:"Northern Light"}]},
-      {id:31, file: "bull 32.jpg", name: "Lava Demon Bull", rarity: "epic", description: "Summoned from the deepest server hell.", attributes: [{trait_type:"Background", value:"Lava Pit"}, {trait_type:"Horns", value:"Demon"}, {trait_type:"Eyes", value:"Hellfire"}, {trait_type:"Special Trait", value:"Demonic"}]},
-      {id:32, file: "bull 33.jpg", name: "Cosmic Bull", rarity: "rare", description: "Made of stardust and dark matter.", attributes: [{trait_type:"Background", value:"Cosmos"}, {trait_type:"Horns", value:"Nebula"}, {trait_type:"Eyes", value:"Black Hole"}, {trait_type:"Special Trait", value:"Cosmic"}]},
-      {id:33, file: "bull 34.jpg", name: "Neon Hacker Bull", rarity: "epic", description: "Breaks into any system in under 3 seconds.", attributes: [{trait_type:"Background", value:"Code Rain"}, {trait_type:"Horns", value:"Data"}, {trait_type:"Eyes", value:"Terminal"}, {trait_type:"Special Trait", value:"Root Access"}]},
-      {id:34, file: "bull 35.jpg", name: "Rainbow Dream Bull", rarity: "rare", description: "The bull that dreams in color.", attributes: [{trait_type:"Background", value:"Dreamscape"}, {trait_type:"Horns", value:"Rainbow"}, {trait_type:"Eyes", value:"Dreamy"}, {trait_type:"Special Trait", value:"Dreamer"}]},
-      {id:35, file: "bull 36.jpg", name: "Pixel Coin Bull", rarity: "epic", description: "The original pixel bull that started it all.", attributes: [{trait_type:"Background", value:"Pixel World"}, {trait_type:"Horns", value:"Coin"}, {trait_type:"Eyes", value:"Coin"}, {trait_type:"Special Trait", value:"OG"}]},
-      {id:36, file: "bull 37.jpg", name: "Zombie Bull", rarity: "rare", description: "Still trading even after the apocalypse.", attributes: [{trait_type:"Background", value:"Post-Apoc"}, {trait_type:"Horns", value:"Decayed"}, {trait_type:"Eyes", value:"Undead"}, {trait_type:"Special Trait", value:"Undead Trader"}]},
-      {id:37, file: "bull 38.jpg", name: "DJ Space Bull", rarity: "epic", description: "Spinning tracks across the galaxy.", attributes: [{trait_type:"Background", value:"Space Club"}, {trait_type:"Horns", value:"Headphones"}, {trait_type:"Eyes", value:"Party"}, {trait_type:"Special Trait", value:"Galactic DJ"}]},
-      {id:38, file: "bull 39.jpg", name: "Steampunk Gentleman", rarity: "legendary", description: "Elegance from a forgotten era meets cyber future.", attributes: [{trait_type:"Background", value:"Steampunk City"}, {trait_type:"Horns", value:"Brass"}, {trait_type:"Eyes", value:"Monocle"}, {trait_type:"Special Trait", value:"Victorian Future"}]},
-      {id:39, file: "bull 40.jpg", name: "Steampunk Inventor", rarity: "epic", description: "The mind behind most of the city's contraptions.", attributes: [{trait_type:"Background", value:"Workshop"}, {trait_type:"Horns", value:"Gears"}, {trait_type:"Eyes", value:"Inventor"}, {trait_type:"Special Trait", value:"Genius"}]},
-      {id:40, file: "bull 41.jpg", name: "Airship Steampunk Bull", rarity: "legendary", description: "Captain of the skies.", attributes: [{trait_type:"Background", value:"Sky"}, {trait_type:"Horns", value:"Airship"}, {trait_type:"Eyes", value:"Captain"}, {trait_type:"Special Trait", value:"Sky Lord"}]},
-      {id:41, file: "bull 42.jpg", name: "Mad Scientist Bull", rarity: "epic", description: "Experiments that usually end in explosions.", attributes: [{trait_type:"Background", value:"Lab"}, {trait_type:"Horns", value:"Tesla"}, {trait_type:"Eyes", value:"Crazy"}, {trait_type:"Special Trait", value:"Mad Genius"}]},
-      {id:42, file: "bull 43.jpg", name: "Clockwork Cyber Bull", rarity: "rare", description: "Perfectly timed machine bull.", attributes: [{trait_type:"Background", value:"Clock Tower"}, {trait_type:"Horns", value:"Gears"}, {trait_type:"Eyes", value:"Clock"}, {trait_type:"Special Trait", value:"Precise"}]},
-      {id:43, file: "bull 44.jpg", name: "Neon Rain Trader Bull", rarity: "epic", description: "Trades while the city drowns in neon rain.", attributes: [{trait_type:"Background", value:"Neon Rain"}, {trait_type:"Horns", value:"Chart"}, {trait_type:"Eyes", value:"Focused"}, {trait_type:"Special Trait", value:"Rain Trader"}]},
-      {id:44, file: "bull 45.jpg", name: "Tokyo Cyberpunk Bull", rarity: "legendary", description: "Embodiment of modern Tokyo cyberpunk aesthetic.", attributes: [{trait_type:"Background", value:"Tokyo Night"}, {trait_type:"Horns", value:"Kanji"}, {trait_type:"Eyes", value:"Tokyo"}, {trait_type:"Special Trait", value:"Tokyo Icon"}]},
-      {id:45, file: "bull 46.jpg", name: "Server Room Bull", rarity: "epic", description: "The guardian of all digital information.", attributes: [{trait_type:"Background", value:"Data Center"}, {trait_type:"Horns", value:"Cables"}, {trait_type:"Eyes", value:"LED"}, {trait_type:"Special Trait", value:"Data Guardian"}]},
-      {id:46, file: "bull 47.jpg", name: "Cyber Helmet Samurai", rarity: "legendary", description: "Samurai upgraded with full cybernetic armor.", attributes: [{trait_type:"Background", value:"Dojo"}, {trait_type:"Horns", value:"Helmet"}, {trait_type:"Eyes", value:"Visor"}, {trait_type:"Special Trait", value:"Armored"}]},
-      {id:47, file: "bull 48.jpg", name: "Diamond Chain Boss", rarity: "legendary", description: "The boss of all bosses.", attributes: [{trait_type:"Background", value:"VIP Lounge"}, {trait_type:"Horns", value:"Diamond"}, {trait_type:"Eyes", value:"Boss"}, {trait_type:"Special Trait", value:"The Boss"}]},
-      {id:48, file: "bull 49.jpg", name: "Glitch Headphone Bull", rarity: "epic", description: "Lives for the music and the glitch.", attributes: [{trait_type:"Background", value:"Club"}, {trait_type:"Horns", value:"Headphones"}, {trait_type:"Eyes", value:"Glitch"}, {trait_type:"Special Trait", value:"Rave"}]},
-      {id:49, file: "bull 50.jpg", name: "Biker Flame Bull", rarity: "rare", description: "Rides the hottest bikes in the sprawl.", attributes: [{trait_type:"Background", value:"Highway"}, {trait_type:"Horns", value:"Flame"}, {trait_type:"Eyes", value:"Speed"}, {trait_type:"Special Trait", value:"Speed Demon"}]},
-      {id:50, file: "bull 51.jpg", name: "Club DJ Bull", rarity: "epic", description: "The resident DJ of the most exclusive club.", attributes: [{trait_type:"Background", value:"Nightclub"}, {trait_type:"Horns", value:"Headphones"}, {trait_type:"Eyes", value:"Party"}, {trait_type:"Special Trait", value:"Main Stage"}]},
-      {id:51, file: "bull 52.jpg", name: "Post-Apocalyptic Bull", rarity: "legendary", description: "Survived the fall. Now rules the ruins.", attributes: [{trait_type:"Background", value:"Ruins"}, {trait_type:"Horns", value:"Rusted"}, {trait_type:"Eyes", value:"Survivor"}, {trait_type:"Special Trait", value:"Wasteland King"}]},
-      {id:52, file: "bull 53.jpg", name: "Trading Floor Bull", rarity: "epic", description: "Controls the pulse of the global market.", attributes: [{trait_type:"Background", value:"Command Center"}, {trait_type:"Horns", value:"Charts"}, {trait_type:"Eyes", value:"Data"}, {trait_type:"Special Trait", value:"Market Maker"}]},
-      {id:53, file: "bull 54.jpg", name: "Purple Neon Bull", rarity: "rare", description: "Icon of the purple neon aesthetic.", attributes: [{trait_type:"Background", value:"Purple District"}, {trait_type:"Horns", value:"Purple Neon"}, {trait_type:"Eyes", value:"Purple"}, {trait_type:"Special Trait", value:"Purple Reign"}]},
-      {id:54, file: "bull 55.jpg", name: "Data Center Bull", rarity: "epic", description: "The guardian of all digital information.", attributes: [{trait_type:"Background", value:"Data Center"}, {trait_type:"Horns", value:"Cables"}, {trait_type:"Eyes", value:"Server"}, {trait_type:"Special Trait", value:"Data Guardian"}]},
-      {id:55, file: "bull 62.jpg", name: "Office Trading Bull", rarity: "epic", description: "Corporate bull by day, hacker by night.", attributes: [{trait_type:"Background", value:"Office"}, {trait_type:"Horns", value:"Tie"}, {trait_type:"Eyes", value:"Sharp"}, {trait_type:"Special Trait", value:"Double Life"}]},
-      {id:56, file: "bull 63.jpg", name: "Chinatown Dragon Bull", rarity: "legendary", description: "Protected by ancient dragons in modern neon.", attributes: [{trait_type:"Background", value:"Chinatown"}, {trait_type:"Horns", value:"Dragon"}, {trait_type:"Eyes", value:"Dragon"}, {trait_type:"Special Trait", value:"Dragon Blood"}]},
-      {id:57, file: "bull 65.jpg", name: "Bounty Hunter Bull", rarity: "epic", description: "No target is safe.", attributes: [{trait_type:"Background", value:"Wanted Poster"}, {trait_type:"Horns", value:"Rifle"}, {trait_type:"Eyes", value:"Hunter"}, {trait_type:"Special Trait", value:"Bounty"}]},
-      {id:58, file: "bull 64.jpg", name: "Neural Bull", rarity: "legendary", description: "Directly connected to the main AI.", attributes: [{trait_type:"Background", value:"Neural Network"}, {trait_type:"Horns", value:"Neural"}, {trait_type:"Eyes", value:"Neural"}, {trait_type:"Special Trait", value:"AI Link"}]},
-      {id:59, file: "bull 66.jpg", name: "Synthwave Bull", rarity: "epic", description: "Lives in the 80s retro-futuristic dream.", attributes: [{trait_type:"Background", value:"Synthwave Grid"}, {trait_type:"Horns", value:"Synth"}, {trait_type:"Eyes", value:"Neon"}, {trait_type:"Special Trait", value:"Outrun"}]},
-      {id:60, file: "bull 67.jpg", name: "Luxury Diamond Bull", rarity: "legendary", description: "The ultimate luxury statement in the cyber world.", attributes: [{trait_type:"Background", value:"Penthouse"}, {trait_type:"Horns", value:"Diamond"}, {trait_type:"Eyes", value:"Luxury"}, {trait_type:"Special Trait", value:"Luxury God"}]},
-      {id:61, file: "bull 68.jpg", name: "Glitch Purple Bull", rarity: "epic", description: "Beautiful corruption in purple tones.", attributes: [{trait_type:"Background", value:"Purple Glitch"}, {trait_type:"Horns", value:"Glitch"}, {trait_type:"Eyes", value:"Purple Glitch"}, {trait_type:"Special Trait", value:"Digital Decay"}]},
-      {id:62, file: "bull 69.jpg", name: "Samurai Helmet Bull", rarity: "legendary", description: "Ancient honor meets future technology.", attributes: [{trait_type:"Background", value:"Temple"}, {trait_type:"Horns", value:"Samurai"}, {trait_type:"Eyes", value:"Honor"}, {trait_type:"Special Trait", value:"Bushido"}]},
-      {id:63, file: "bull 70.jpg", name: "Fixer's Den Bull", rarity: "epic", description: "The bull you call when you need problems solved.", attributes: [{trait_type:"Background", value:"Fixer Bar"}, {trait_type:"Horns", value:"Shotgun"}, {trait_type:"Eyes", value:"Fixer"}, {trait_type:"Special Trait", value:"The Fixer"}]},
-      {id:64, file: "bull 71.jpg", name: "Punk Rave Bull", rarity: "rare", description: "Lives for the underground rave scene.", attributes: [{trait_type:"Background", value:"Rave"}, {trait_type:"Horns", value:"Glowsticks"}, {trait_type:"Eyes", value:"Ecstasy"}, {trait_type:"Special Trait", value:"Raver"}]},
-      {id:65, file: "bull 72.jpg", name: "Office Boss Bull", rarity: "epic", description: "Runs the corporation from the top floor.", attributes: [{trait_type:"Background", value:"Corner Office"}, {trait_type:"Horns", value:"Suit"}, {trait_type:"Eyes", value:"CEO"}, {trait_type:"Special Trait", value:"CEO"}]},
-      {id:66, file: "bull 73.jpg", name: "Yakuza Dragon Bull", rarity: "legendary", description: "Respected and feared in the underworld.", attributes: [{trait_type:"Background", value:"Yakuza Alley"}, {trait_type:"Horns", value:"Dragon Tattoo"}, {trait_type:"Eyes", value:"Yakuza"}, {trait_type:"Special Trait", value:"Yakuza Don"}]},
-      {id:67, file: "bull 74.jpg", name: "Neural Core Bull", rarity: "legendary", description: "The core of the entire neural network.", attributes: [{trait_type:"Background", value:"Neural Core"}, {trait_type:"Horns", value:"Core"}, {trait_type:"Eyes", value:"Neural"}, {trait_type:"Special Trait", value:"The Core"}]},
-      {id:68, file: "bull 75.jpg", name: "Bounty Hunter V2", rarity: "epic", description: "Upgraded bounty hunter with better tech.", attributes: [{trait_type:"Background", value:"Bounty Board"}, {trait_type:"Horns", value:"Rifle"}, {trait_type:"Eyes", value:"Scanner"}, {trait_type:"Special Trait", value:"Elite Hunter"}]},
-      {id:69, file: "bull 76.jpg", name: "Synthwave Flame Bull", rarity: "epic", description: "Burning through the synthwave night.", attributes: [{trait_type:"Background", value:"Synthwave Highway"}, {trait_type:"Horns", value:"Flame"}, {trait_type:"Eyes", value:"Neon"}, {trait_type:"Special Trait", value:"Night Rider"}]},
-      {id:70, file: "bull 57.jpg", name: "Balcony Diamond Bull", rarity: "legendary", description: "Overlooks the entire cyber city from his penthouse.", attributes: [{trait_type:"Background", value:"Penthouse Balcony"}, {trait_type:"Horns", value:"Diamond"}, {trait_type:"Eyes", value:"City View"}, {trait_type:"Special Trait", value:"Penthouse"}]},
-      {id:71, file: "bull 56.jpg", name: "Pink Neon Helmet Bull", rarity: "epic", description: "Stands out in any crowd.", attributes: [{trait_type:"Background", value:"Pink District"}, {trait_type:"Horns", value:"Helmet"}, {trait_type:"Eyes", value:"Pink"}, {trait_type:"Special Trait", value:"Pink Icon"}]},
-      {id:72, file: "bull 58.jpg", name: "Club Purple Bull", rarity: "rare", description: "Regular at the most exclusive purple clubs.", attributes: [{trait_type:"Background", value:"Purple Club"}, {trait_type:"Horns", value:"None"}, {trait_type:"Eyes", value:"Purple"}, {trait_type:"Special Trait", value:"VIP"}]},
-      {id:73, file: "bull 59.jpg", name: "Biker Red Flame Bull", rarity: "epic", description: "Leader of the flame biker gang.", attributes: [{trait_type:"Background", value:"Bike Gang"}, {trait_type:"Horns", value:"Flame"}, {trait_type:"Eyes", value:"Red"}, {trait_type:"Special Trait", value:"Gang Leader"}]},
-      {id:74, file: "bull 60.jpg", name: "Neon Club Bull", rarity: "rare", description: "The life of every neon party.", attributes: [{trait_type:"Background", value:"Neon Club"}, {trait_type:"Horns", value:"Glow"}, {trait_type:"Eyes", value:"Party"}, {trait_type:"Special Trait", value:"Party Animal"}]},
-      {id:75, file: "bull 61.jpg", name: "Anarchist Cyber Bull", rarity: "legendary", description: "Fights against the corporate overlords.", attributes: [{trait_type:"Background", value:"Rebellion"}, {trait_type:"Horns", value:"Anarchy"}, {trait_type:"Eyes", value:"Rebel"}, {trait_type:"Special Trait", value:"Revolutionary"}]},
-      {id:76, file: "bull 62.jpg", name: "Office Trading Bull V2", rarity: "epic", description: "Even more ruthless in version 2.", attributes: [{trait_type:"Background", value:"Office"}, {trait_type:"Horns", value:"Chart"}, {trait_type:"Eyes", value:"Ruthless"}, {trait_type:"Special Trait", value:"Version 2.0"}]},
-      {id:77, file: "bull 77.jpg", name: "Luxury Diamond Bull", rarity: "legendary", description: "The crown jewel of the entire collection.", attributes: [{trait_type:"Background", value:"Luxury Vault"}, {trait_type:"Horns", value:"Pure Diamond"}, {trait_type:"Eyes", value:"Golden"}, {trait_type:"Special Trait", value:"Crown Jewel"}]}
-    ];
-
     // ==================== CONFIG ====================
     const PATHUSD_ADDRESS = "0x20c0000000000000000000000000000000000000";
-    const CONTRACT_ADDRESS = "0x9E660a5fe0280Bd51EEc3EbCae0BCc35733697AB";   // ← Sudah diganti sesuai permintaan
+    const CONTRACT_ADDRESS = "0x9E660a5fe0280Bd51EEc3EbCae0BCc35733697AB"; // GANTI DENGAN ADDRESS CONTRACT KAMU
 
-    const CONTRACT_ABI = [
-      {
-        "inputs": [],
-        "stateMutability": "nonpayable",
-        "type": "constructor"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "sender", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" },
-          { "internalType": "address", "name": "owner", "type": "address" }
-        ],
-        "name": "ERC721IncorrectOwner",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "operator", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "ERC721InsufficientApproval",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "approver", "type": "address" }
-        ],
-        "name": "ERC721InvalidApprover",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "operator", "type": "address" }
-        ],
-        "name": "ERC721InvalidOperator",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "owner", "type": "address" }
-        ],
-        "name": "ERC721InvalidOwner",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "receiver", "type": "address" }
-        ],
-        "name": "ERC721InvalidReceiver",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "sender", "type": "address" }
-        ],
-        "name": "ERC721InvalidSender",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "ERC721NonexistentToken",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "owner", "type": "address" }
-        ],
-        "name": "OwnableInvalidOwner",
-        "type": "error"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "account", "type": "address" }
-        ],
-        "name": "OwnableUnauthorizedAccount",
-        "type": "error"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          { "indexed": true, "internalType": "address", "name": "owner", "type": "address" },
-          { "indexed": true, "internalType": "address", "name": "approved", "type": "address" },
-          { "indexed": true, "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "Approval",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          { "indexed": true, "internalType": "address", "name": "owner", "type": "address" },
-          { "indexed": true, "internalType": "address", "name": "operator", "type": "address" },
-          { "indexed": false, "internalType": "bool", "name": "approved", "type": "bool" }
-        ],
-        "name": "ApprovalForAll",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          { "indexed": true, "internalType": "address", "name": "previousOwner", "type": "address" },
-          { "indexed": true, "internalType": "address", "name": "newOwner", "type": "address" }
-        ],
-        "name": "OwnershipTransferred",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          { "indexed": true, "internalType": "address", "name": "from", "type": "address" },
-          { "indexed": true, "internalType": "address", "name": "to", "type": "address" },
-          { "indexed": true, "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "Transfer",
-        "type": "event"
-      },
-      {
-        "inputs": [],
-        "name": "MAX_SUPPLY",
-        "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "to", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "approve",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "address", "name": "owner", "type": "address" }],
-        "name": "balanceOf",
-        "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "uint256", "name": "tokenId", "type": "uint256" }],
-        "name": "getApproved",
-        "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "owner", "type": "address" },
-          { "internalType": "address", "name": "operator", "type": "address" }
-        ],
-        "name": "isApprovedForAll",
-        "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "uint256", "name": "tokenId", "type": "uint256" }],
-        "name": "mint",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "uint256[]", "name": "tokenIds", "type": "uint256[]" }],
-        "name": "mintBatch",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "name",
-        "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "owner",
-        "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "uint256", "name": "tokenId", "type": "uint256" }],
-        "name": "ownerOf",
-        "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "renounceOwnership",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "from", "type": "address" },
-          { "internalType": "address", "name": "to", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "safeTransferFrom",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "from", "type": "address" },
-          { "internalType": "address", "name": "to", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" },
-          { "internalType": "bytes", "name": "data", "type": "bytes" }
-        ],
-        "name": "safeTransferFrom",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "operator", "type": "address" },
-          { "internalType": "bool", "name": "approved", "type": "bool" }
-        ],
-        "name": "setApprovalForAll",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "string", "name": "baseURI", "type": "string" }],
-        "name": "setBaseURI",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "bytes4", "name": "interfaceId", "type": "bytes4" }],
-        "name": "supportsInterface",
-        "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "symbol",
-        "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "uint256", "name": "tokenId", "type": "uint256" }],
-        "name": "tokenURI",
-        "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "totalSupply",
-        "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
-        "stateMutability": "pure",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          { "internalType": "address", "name": "from", "type": "address" },
-          { "internalType": "address", "name": "to", "type": "address" },
-          { "internalType": "uint256", "name": "tokenId", "type": "uint256" }
-        ],
-        "name": "transferFrom",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [{ "internalType": "address", "name": "newOwner", "type": "address" }],
-        "name": "transferOwnership",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      }
-    ];
+    const CONTRACT_ABI = [ /* Paste ABI lengkap kamu di sini */ ];
 
     let web3 = null;
     let account = null;
@@ -514,9 +158,46 @@
       {"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"}
     ];
 
+    // ==================== 77 NFT DATA LENGKAP ====================
+    const nfts = [
+      {id:1, file:"bull 1.jpg", name:"Cyber Bull #001", rarity:"legendary", description:"The legendary founder bull with glowing diamond horns.", attributes:[{trait_type:"Background",value:"Neon Rain"},{trait_type:"Horns",value:"Diamond"},{trait_type:"Eyes",value:"Laser Gold"}]},
+      {id:2, file:"bull 2.jpg", name:"Cyber Bull #002", rarity:"legendary", description:"Shadow assassin bull with chrome blades.", attributes:[{trait_type:"Background",value:"Digital Void"},{trait_type:"Horns",value:"Blade"},{trait_type:"Eyes",value:"Red Glow"}]},
+      {id:3, file:"bull 3.jpg", name:"Cyber Bull #003", rarity:"legendary", description:"Neon emperor bull ruling the grid.", attributes:[{trait_type:"Background",value:"Matrix Core"},{trait_type:"Horns",value:"Royal Gold"},{trait_type:"Eyes",value:"Purple Neon"}]},
+      {id:4, file:"bull 4.jpg", name:"Cyber Bull #004", rarity:"legendary", description:"Glitch overlord with unstable form.", attributes:[{trait_type:"Background",value:"Glitch Storm"},{trait_type:"Horns",value:"Fractal"},{trait_type:"Eyes",value:"Error Blue"}]},
+      {id:5, file:"bull 5.jpg", name:"Cyber Bull #005", rarity:"legendary", description:"The final boss bull of Tempo Chain.", attributes:[{trait_type:"Background",value:"Void Throne"},{trait_type:"Horns",value:"Obsidian"},{trait_type:"Eyes",value:"White Flame"}]},
+      
+      // Epic (6-25)
+      ...Array.from({length: 20}, (_, i) => ({
+        id: 6 + i,
+        file: `bull ${6 + i}.jpg`,
+        name: `Cyber Bull #${(6 + i).toString().padStart(3, '0')}`,
+        rarity: "epic",
+        description: "A powerful elite cyber bull with rare traits.",
+        attributes: [
+          {trait_type: "Background", value: "Neon Rain"},
+          {trait_type: "Horns", value: "Chrome"},
+          {trait_type: "Eyes", value: "Laser Red"}
+        ]
+      })),
+
+      // Rare (26-77)
+      ...Array.from({length: 52}, (_, i) => ({
+        id: 26 + i,
+        file: `bull ${26 + i}.jpg`,
+        name: `Cyber Bull #${(26 + i).toString().padStart(3, '0')}`,
+        rarity: "rare",
+        description: "A standard cyberpunk bull patrolling the streets.",
+        attributes: [
+          {trait_type: "Background", value: "Digital Void"},
+          {trait_type: "Horns", value: "Steel"},
+          {trait_type: "Eyes", value: "Cyber Blue"}
+        ]
+      }))
+    ];
+
+    // ==================== WALLET FUNCTIONS ====================
     async function connectWallet() {
       if (!window.ethereum) return alert("MetaMask not detected!");
-
       try {
         web3 = new Web3(window.ethereum);
         const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -527,40 +208,52 @@
         document.getElementById("connectButton").classList.add("hidden");
         document.getElementById("walletInfo").classList.remove("hidden");
         await updateBalance();
-
+        await updateMintedCount();
+        document.getElementById("mintSingleBtn").disabled = false;
+        document.getElementById("mintBatchBtn").disabled = false;
       } catch (err) {
-        alert("Failed to connect to Tempo Mainnet. Please try again.");
+        alert("Failed to connect to Tempo Mainnet.");
       }
     }
 
     async function updateBalance() {
       if (!web3 || !account) return;
       try {
-        const tokenContract = new web3.eth.Contract(PATHUSD_ABI, PATHUSD_ADDRESS);
-        const balance = await tokenContract.methods.balanceOf(account).call();
-        document.getElementById("balanceAmount").textContent = parseFloat(web3.utils.fromWei(balance, 'ether')).toFixed(4);
-      } catch (e) {
-        document.getElementById("balanceAmount").textContent = "0.0000";
-      }
+        const token = new web3.eth.Contract(PATHUSD_ABI, PATHUSD_ADDRESS);
+        const bal = await token.methods.balanceOf(account).call();
+        document.getElementById("balanceAmount").textContent = parseFloat(web3.utils.fromWei(bal, 'ether')).toFixed(4);
+      } catch (e) {}
+    }
+
+    async function updateMintedCount() {
+      if (!web3) return;
+      try {
+        const nft = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+        const minted = await nft.methods.totalSupply().call();
+        document.getElementById("minted-count").innerHTML = `Minted: <span class="text-white font-bold">${minted}</span> / 77`;
+        document.getElementById("gallery-count").textContent = `${minted}/77`;
+      } catch (e) {}
     }
 
     function disconnectWallet() {
-      account = null;
-      web3 = null;
+      account = null; web3 = null;
       document.getElementById("connectButton").classList.remove("hidden");
       document.getElementById("walletInfo").classList.add("hidden");
     }
 
-    async function mintNFT() {
+    // ==================== MINT FUNCTION ====================
+    async function mintNFT(quantity) {
       if (!account) return alert("Please connect MetaMask first");
+      if (quantity < 1 || quantity > 2) return;
 
       const loadingEl = document.getElementById("mint-loading");
       const statusEl = document.getElementById("status");
-      const button = document.getElementById("mintButton");
       const loadingText = document.getElementById("loading-text");
+      const singleBtn = document.getElementById("mintSingleBtn");
+      const batchBtn = document.getElementById("mintBatchBtn");
 
-      button.disabled = true;
-      button.style.display = "none";
+      singleBtn.disabled = true;
+      batchBtn.disabled = true;
       loadingEl.style.display = "flex";
       statusEl.textContent = "";
 
@@ -568,32 +261,41 @@
         const pathusd = new web3.eth.Contract(PATHUSD_ABI, PATHUSD_ADDRESS);
         const nftContract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
 
-        const mintPrice = web3.utils.toWei("1.5", "ether");
+        const totalPrice = web3.utils.toWei((2 * quantity).toString(), "ether");
 
         loadingText.textContent = "Approving PATHUSD...";
         const allowance = await pathusd.methods.allowance(account, CONTRACT_ADDRESS).call();
-        if (BigInt(allowance) < BigInt(mintPrice)) {
-          await pathusd.methods.approve(CONTRACT_ADDRESS, mintPrice).send({ from: account });
+        if (BigInt(allowance) < BigInt(totalPrice)) {
+          await pathusd.methods.approve(CONTRACT_ADDRESS, totalPrice).send({ from: account });
         }
 
-        loadingText.textContent = "Minting NFT...";
-        await nftContract.methods.mint(1).send({ from: account });
+        loadingText.textContent = quantity === 2 ? "Batch Minting 2 NFTs..." : "Minting NFT...";
+        const tx = await nftContract.methods.mint(quantity).send({ from: account });
 
-        statusEl.textContent = "🎉 Mint Successful on Tempo Mainnet! Welcome to the herd.";
+        statusEl.innerHTML = `🎉 Successfully minted <strong>${quantity}</strong> CyberBull(s)!`;
         statusEl.className = "text-green-400";
+
         await updateBalance();
+        await updateMintedCount();
 
       } catch (error) {
-        console.error(error);
-        statusEl.textContent = "Transaction failed or rejected.";
+        console.error("Mint Error:", error);
+        let msg = "Transaction failed.";
+        if (error.message.includes("execution reverted")) {
+          msg = "Contract Error: " + (error.message.split("reverted:")[1] || error.message);
+        } else if (error.code === 4001) {
+          msg = "User rejected the transaction.";
+        }
+        statusEl.textContent = msg;
         statusEl.className = "text-red-400";
       } finally {
         loadingEl.style.display = "none";
-        button.style.display = "block";
-        button.disabled = false;
+        singleBtn.disabled = false;
+        batchBtn.disabled = false;
       }
     }
 
+    // ==================== RENDER GALLERY ====================
     function renderNFTs() {
       const grid = document.getElementById("nft-grid");
       grid.innerHTML = "";
@@ -607,11 +309,9 @@
             <span class="inline-block mt-2 px-4 py-1 text-xs font-bold rounded-full ${getRarityClass(nft.rarity)}">
               ${nft.rarity.toUpperCase()}
             </span>
-            <div class="mt-4 flex gap-2">
-              <button onclick="buyNFT(${nft.id}); event.stopImmediatePropagation();" 
-                      class="flex-1 neon-button py-2 text-xs font-bold bg-[#00ff00] text-black rounded">BUY / MINT</button>
+            <div class="mt-4">
               <button onclick="showMetadata(${nft.id}); event.stopImmediatePropagation();" 
-                      class="flex-1 neon-button py-2 text-xs font-bold bg-[#00ffff] text-black rounded">METADATA</button>
+                      class="neon-button w-full py-2 text-xs font-bold bg-[#00ffff] text-black rounded">METADATA</button>
             </div>
           </div>
         `;
@@ -638,7 +338,6 @@
     function showMetadata(id) {
       const nft = nfts.find(n => n.id === id);
       if (!nft) return;
-
       let html = `<p class="text-[#ff00ff] text-xl mb-4">#${nft.id.toString().padStart(3,'0')} — ${nft.name}</p>`;
       html += `<p class="mb-6 opacity-90">${nft.description}</p>`;
       html += `<div class="grid grid-cols-2 gap-3 text-xs mb-6">`;
@@ -646,7 +345,6 @@
         html += `<div class="bg-black/70 p-3 rounded border border-[#ff00ff]/30"><span class="block text-[#00ffff]">${attr.trait_type}</span><span class="text-white font-bold">${attr.value}</span></div>`;
       });
       html += `</div>`;
-
       document.getElementById("modal-title").textContent = `NFT #${nft.id.toString().padStart(3,'0')} METADATA`;
       document.getElementById("modal-content").innerHTML = html;
       document.getElementById("metadata-modal").style.display = "flex";
@@ -654,11 +352,6 @@
 
     function closeMetadataModal() {
       document.getElementById("metadata-modal").style.display = "none";
-    }
-
-    function buyNFT(id) {
-      if (!account) return alert("Please connect MetaMask first!");
-      mintNFT();
     }
 
     window.onload = () => renderNFTs();
